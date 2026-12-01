@@ -270,14 +270,16 @@ function handOverGroups(app, userId) {
 // Фильтры и сортировка в запросах к общим коллекциям: только безопасные поля.
 // Так через фильтр нельзя подобрать скрытое содержимое (заметку об ответе, почту, раздел, код ссылки).
 const QUERY_FIELDS = ["id", "owner", "user", "group", "need", "group_need", "added_by", "date", "created", "updated", "name", "title", "true", "false", "null", "@request.auth.id", "@random"];
-function checkQuery(e) {
+function checkQuery(e, { allowTopLevelFields = false } = {}) {
   if (e.hasSuperuserAuth()) return;
   const q = e.requestInfo().query || {};
   for (const p of ["filter", "sort"]) {
     const s = String(q[p] || "").replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "");
     const words = s.match(/[@A-Za-z_][\w.:@]*/g) || [];
     for (const w of words) {
-      if (QUERY_FIELDS.indexOf(w) < 0) throw new BadRequestError("Такой запрос не поддерживается.");
+      // Связанные поля не проходят правила просмотра целевой коллекции при фильтрации.
+      const allowed = allowTopLevelFields ? w.indexOf(".") < 0 : QUERY_FIELDS.indexOf(w) >= 0;
+      if (!allowed) throw new BadRequestError("Такой запрос не поддерживается.");
     }
   }
 }

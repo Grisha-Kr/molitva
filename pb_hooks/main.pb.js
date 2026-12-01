@@ -111,6 +111,12 @@ onRecordUpdateRequest((e) => { require(`${__hooks}/access_lib.js`).guard(e);
   e.next();
 }, "needs");
 
+// Для каждого скачивания фото должны заново проверяться права, включая членство в группе.
+onFileDownloadRequest((e) => {
+  if (e.fileField.protected) e.requestEvent.response.header().set("Cache-Control", "private, no-store");
+  e.next();
+}, "needs", "sections", "users");
+
 // Отметки дней: только за сегодня, вчера и позавчера.
 onRecordCreateRequest((e) => { require(`${__hooks}/access_lib.js`).guard(e); if (!e.hasSuperuserAuth()) require(`${__hooks}/lib.js`).checkDayDate(e.record.getString("date")); e.next(); }, "prayer_days");
 onRecordDeleteRequest((e) => { require(`${__hooks}/access_lib.js`).guard(e); if (!e.hasSuperuserAuth()) require(`${__hooks}/lib.js`).checkDayDate(e.record.getString("date")); e.next(); }, "prayer_days");
@@ -404,13 +410,16 @@ onRecordsListRequest((e) => { require(`${__hooks}/lib.js`).checkQuery(e); e.next
   "needs", "users", "groups", "group_members", "group_needs", "group_praying", "group_days",
   "materials", "material_marks");
 
-// Подписки на живые обновления без фильтров: приложению они не нужны, а через них можно подбирать скрытые поля.
+// В личных списках можно искать по полям своих записей. Поиск по связям может
+// обратиться к чужим записям вне правил их просмотра.
+onRecordsListRequest((e) => { require(`${__hooks}/lib.js`).checkQuery(e, { allowTopLevelFields: true }); e.next(); },
+  "sections", "prayers", "prayer_days", "verses", "invites");
+
+// Приложение подписывается без параметров. Фильтры подписок могли бы раскрыть скрытые поля.
 onRealtimeSubscribeRequest((e) => {
   if (!e.hasSuperuserAuth()) {
     for (const sub of e.subscriptions) {
-      let t = String(sub);
-      try { t = decodeURIComponent(t); } catch (_) {}
-      if (t.indexOf("filter") >= 0) throw new BadRequestError("Такая подписка не поддерживается.");
+      if (String(sub).includes("?")) throw new BadRequestError("Такая подписка не поддерживается.");
     }
   }
   e.next();
