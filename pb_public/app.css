@@ -170,7 +170,7 @@ button.verse{width:100%;text-align:left;font:inherit;cursor:pointer}
 .stone-btn{position:relative;aspect-ratio:5/3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20% 8px 0;text-decoration:none;cursor:pointer;border:0;background:none;font:inherit;min-width:0;width:100%}
 .stone-btn.ink-light{color:#FFFFFF}
 .stone-btn.ink-dark{color:#1F1E1C}
-.stone-btn.add{color:var(--accent-text)}
+.stone-btn.add{color:var(--accent-text);min-height:44px;padding:0}
 .stone{position:absolute;inset:0;background-image:url(img/stone.webp);background-size:100% 100%;background-blend-mode:multiply;-webkit-mask-image:url(img/stone.webp);mask-image:url(img/stone.webp);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background-repeat:no-repeat}
 .stone-shadow{position:absolute;left:8%;right:6%;bottom:-3px;height:10px;border-radius:50%;background:var(--stone-shadow);filter:blur(4px)}
 .stone.empty{background-color:var(--stone-empty);opacity:.6}
@@ -181,6 +181,9 @@ button.verse{width:100%;text-align:left;font:inherit;cursor:pointer}
 .ink-light .stone-name,.ink-light .stone-count{text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .ink-dark .stone-name,.ink-dark .stone-count{text-shadow:0 0 3px rgba(255,255,255,.8)}
 .stone-btn svg{position:relative;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;margin-top:-6%}
+.stone-btn.add svg{margin:0}
+.stone-art{position:absolute;inset:25%}
+.stone-art .stone-shadow{bottom:-1.5px;height:5px;filter:blur(2px)}
 .stone-cell{display:flex;flex-direction:column;gap:6px;min-width:0}
 .move{display:flex;justify-content:center;gap:6px}
 .move .icon-btn{width:40px;height:40px;background:var(--card);border:1px solid var(--line)}
@@ -203,8 +206,8 @@ button.verse{width:100%;text-align:left;font:inherit;cursor:pointer}
 .sub-add{position:absolute;left:0;top:10px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer}
 .sub-add span{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.88);color:#123E5E;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .sub-add svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-.sub-tile.add{color:var(--water-ink);padding:12px 0 0}
-.sub-tile.add .water{opacity:var(--water-add)}
+.sub-tile.add{color:var(--water-ink);padding:0}
+.sub-tile.add .water{inset:25%;opacity:var(--water-add)}
 .sub-tile.add svg{position:relative;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .sub-tile.pv-sub{position:relative;inset:auto;align-self:center;width:150px;height:118px}
 .sub-tile.pv-tile{position:relative;inset:auto;width:112px;height:112px;flex:none}
@@ -240,7 +243,12 @@ button.verse{width:100%;text-align:left;font:inherit;cursor:pointer}
 .need-head.center{align-items:center;text-align:center}
 .need-head h1{font-family:var(--f-head);font-size:25px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .need-head span{font-size:13px;color:var(--muted)}
-.prose{font-size:15px;line-height:1.5;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
+.need-meta{display:flex;flex-wrap:wrap;align-items:center;align-self:stretch;gap:4px 12px}
+.need-meta > span{min-width:0;overflow-wrap:anywhere;text-align:start}
+.need-text-size{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.need-text-size .btn{min-width:44px;padding:0 6px;font-size:14px}
+.need-text-size output{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+.prose{font-size:calc(15px * var(--need-text-scale,1));line-height:1.5;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
 .btn-row{display:flex;gap:8px}
 .btn-row .btn{flex:1;min-height:48px}
 .answer{background:var(--soft);color:var(--soft-ink);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
