@@ -392,7 +392,8 @@ function stoneHTML(s){
     <span class="stone-shadow" aria-hidden="true"></span><span class="stone" style="${stoneBg(s)}" aria-hidden="true"></span>
     <span class="stone-name${String(s.name).length > 10 ? ' long' : ''}">${esc(s.name)}</span><span class="stone-count">${count}</span></a>`;
 }
-const addStone = (href, label) => `<a class="stone-btn add" href="${href}" aria-label="${label}"><span class="stone-shadow" aria-hidden="true"></span><span class="stone empty" aria-hidden="true"></span>${ICON.plus}</a>`;
+const addStone = (href, label) => `<a class="stone-btn add" href="${href}" aria-label="${label}">
+  <span class="stone-art" aria-hidden="true"><span class="stone-shadow"></span><span class="stone empty"></span></span>${ICON.plus}</a>`;
 /* ---------- Подразделы: вода ---------- */
 const WATER = '<span class="water" aria-hidden="true"></span><span class="water-shade" aria-hidden="true"></span>';
 // Круглое фото нужды или подраздела; у старых фото без круга берётся середина миниатюры
@@ -501,6 +502,34 @@ function vSection(r){
 }
 
 /* ---------- Нужда ---------- */
+const NEED_TEXT_SIZES = [100, 125, 150, 175, 200];
+let needTextSize = loadLS('needTextSize', 100);
+if(!NEED_TEXT_SIZES.includes(needTextSize)) needTextSize = NEED_TEXT_SIZES[0];
+
+function needText(n, meta){
+  return `<div class="need-head${n.photo ? ' center' : ''}"><h1>${esc(n.title)}</h1>
+    ${n.description ? `<div class="need-meta"><span>${esc(meta)}</span>
+      <div class="need-text-size" role="group" aria-label="Размер текста описания">
+        <button type="button" class="btn outline" data-act="need-text-size" data-step="-1" aria-label="Уменьшить текст описания" aria-controls="need-description"${needTextSize === NEED_TEXT_SIZES[0] ? ' disabled' : ''}>А−</button>
+        <output>${needTextSize}%</output>
+        <button type="button" class="btn outline" data-act="need-text-size" data-step="1" aria-label="Увеличить текст описания" aria-controls="need-description"${needTextSize === NEED_TEXT_SIZES.at(-1) ? ' disabled' : ''}>А+</button>
+      </div></div>` : `<span>${esc(meta)}</span>`}
+    </div>
+    ${n.description ? `<p class="prose" id="need-description" style="--need-text-scale:${needTextSize / 100}">${esc(n.description)}</p>` : ''}`;
+}
+
+function resizeNeedText(step){
+  const index = NEED_TEXT_SIZES.indexOf(needTextSize) + step;
+  const size = NEED_TEXT_SIZES[index];
+  if(!size) return;
+  needTextSize = size;
+  saveLS('needTextSize', size);
+  $('#need-description').style.setProperty('--need-text-scale', size / 100);
+  $('.need-text-size output').value = size + '%';
+  $('.need-text-size [data-step="-1"]').disabled = index === 0;
+  $('.need-text-size [data-step="1"]').disabled = index === NEED_TEXT_SIZES.length - 1;
+}
+
 function vNeed(r){
   const n = byId('needs', r.id);
   if(!n) return notFound();
@@ -519,8 +548,7 @@ function vNeed(r){
   return `<div class="nav-head">${fromG ? backLink('#/g/' + esc(fromG.id), fromG.name) : backLink('#/s/' + esc(n.section), pathOf(sec).join(' › ') || 'Раздел')}
       ${ro ? '' : `<button type="button" class="icon-btn" data-act="need-menu" data-id="${esc(n.id)}" aria-label="Действия с нуждой: изменить, перенести, удалить" aria-haspopup="menu">${ICON.more}</button>`}</div>
     ${photo}
-    <div class="need-head${n.photo ? ' center' : ''}"><h1>${esc(n.title)}</h1><span>${esc(meta)}</span></div>
-    ${n.description ? `<p class="prose">${esc(n.description)}</p>` : ''}
+    ${needText(n, meta)}
     <div class="btn-row">
       <button type="button" class="btn ${prayedToday ? 'soft' : 'primary'}" data-act="prayed" data-id="${esc(n.id)}"${off}>${prayedToday ? 'Молился сегодня' : 'Помолился'}</button>
       <button type="button" class="btn ${n.answered_at ? 'soft' : 'outline'}" data-act="answered" data-id="${esc(n.id)}"${off}>${n.answered_at ? ICON.check : ''}Отвечено</button>
@@ -810,8 +838,7 @@ function vGroupNeed(r){
     : `<div class="answer"><b>Отвечено ${fmtDay(n.answered_at)}</b></div>`;
   return `<div class="nav-head">${backLink('#/g/' + esc(g.id), g.name)}</div>
     ${photo}
-    <div class="need-head${n.photo ? ' center' : ''}"><h1>${esc(n.title)}</h1><span>${esc(owner)} · ${fmtDay(createdISO(l))}</span></div>
-    ${n.description ? `<p class="prose">${esc(n.description)}</p>` : ''}
+    ${needText(n, owner + ' · ' + fmtDay(createdISO(l)))}
     ${n.answered_at ? answer : `<div class="gn-pray">${gPrayBtn(l)}${gCount(l)}</div>`}
     <p class="hint">Записи молитв этой нужды видит только ${esc(owner)}.</p>`;
 }
@@ -2826,6 +2853,7 @@ document.addEventListener('click', async e => {
     case 'move': moveItem(d.key, d.id, +d.dir); break;
     case 'sec-menu': { const s = byId('sections', d.id); if(s) sectionMenu(a, s); break; }
     case 'need-menu': { const n = byId('needs', d.id); if(n) needMenu(a, n); break; }
+    case 'need-text-size': resizeNeedText(+d.step); break;
     case 'new-need': openNeed(null, d.id); break;
     case 'prayed': {
       const n = byId('needs', d.id); if(!n) return;
